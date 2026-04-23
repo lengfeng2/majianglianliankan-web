@@ -18,7 +18,20 @@ export class GameOverScene extends Phaser.Scene {
     const width = this.scale.width;
     const height = this.scale.height;
 
-    this.add.image(width / 2, height / 2, "background").setDisplaySize(width, height);
+    // 创建渐变背景
+    const graphics = this.add.graphics();
+    graphics.fillStyle(0x1a1a2e, 1);
+    graphics.fillRect(0, 0, width, height);
+
+    // 添加装饰性图案
+    const pattern = this.add.graphics();
+    pattern.fillStyle(0x8B0000, 0.1);
+    for (let i = 0; i < 20; i++) {
+      const x = Math.random() * width;
+      const y = Math.random() * height;
+      const size = 50 + Math.random() * 100;
+      pattern.fillRect(x, y, size, size);
+    }
 
     const overlay = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.7);
 

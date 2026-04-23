@@ -14,9 +14,26 @@ export class StartScene extends Phaser.Scene {
     const width = this.scale.width;
     const height = this.scale.height;
 
-    this.add.image(width / 2, height / 2, "background").setDisplaySize(width, height);
+    // 创建渐变背景
+    const graphics = this.add.graphics();
+    const gradient = graphics.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, 0x2c3e50);
+    gradient.addColorStop(1, 0x1a252f);
+    graphics.fillStyle(0x2c3e50, 1);
+    graphics.fillRect(0, 0, width, height);
 
-    const overlay = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.5);
+    // 添加装饰性图案
+    const pattern = this.add.graphics();
+    pattern.fillStyle(0x8B0000, 0.1);
+    for (let i = 0; i < 20; i++) {
+      const x = Math.random() * width;
+      const y = Math.random() * height;
+      const size = 50 + Math.random() * 100;
+      pattern.fillRect(x, y, size, size);
+    }
+    pattern.alpha = 0.3;
+
+    const overlay = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.3);
 
     this.titleText = this.add.text(width / 2, height / 4, "麻将连连看", {
       fontSize: "72px",

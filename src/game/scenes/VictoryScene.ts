@@ -26,7 +26,20 @@ export class VictoryScene extends Phaser.Scene {
     const width = this.scale.width;
     const height = this.scale.height;
 
-    this.add.image(width / 2, height / 2, "background").setDisplaySize(width, height);
+    // 创建渐变背景
+    const graphics = this.add.graphics();
+    graphics.fillStyle(0x1a252f, 1);
+    graphics.fillRect(0, 0, width, height);
+
+    // 添加装饰性图案
+    const pattern = this.add.graphics();
+    pattern.fillStyle(0xFFD700, 0.1);
+    for (let i = 0; i < 25; i++) {
+      const x = Math.random() * width;
+      const y = Math.random() * height;
+      const size = 30 + Math.random() * 80;
+      pattern.fillRect(x, y, size, size);
+    }
 
     const overlay = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.6);
 

@@ -14,6 +14,11 @@ export class GameScene extends Phaser.Scene {
   private timeText!: Phaser.GameObjects.Text;
   private levelText!: Phaser.GameObjects.Text;
   private pauseOverlay!: Phaser.GameObjects.Rectangle;
+  private pauseText!: Phaser.GameObjects.Text;
+  private resumeBtnBg!: Phaser.GameObjects.Rectangle;
+  private resumeText!: Phaser.GameObjects.Text;
+  private backBtnBg!: Phaser.GameObjects.Rectangle;
+  private backText!: Phaser.GameObjects.Text;
   private isPaused: boolean = false;
   private timerEvent!: Phaser.Time.TimerEvent;
   
@@ -48,7 +53,20 @@ export class GameScene extends Phaser.Scene {
     const width = this.scale.width;
     const height = this.scale.height;
 
-    this.add.image(width / 2, height / 2, "background").setDisplaySize(width, height);
+    // 创建渐变背景
+    const graphics = this.add.graphics();
+    graphics.fillStyle(0x2c3e50, 1);
+    graphics.fillRect(0, 0, width, height);
+
+    // 添加装饰性图案
+    const pattern = this.add.graphics();
+    pattern.fillStyle(0x8B0000, 0.05);
+    for (let i = 0; i < 30; i++) {
+      const x = Math.random() * width;
+      const y = Math.random() * height;
+      const size = 30 + Math.random() * 80;
+      pattern.fillRect(x, y, size, size);
+    }
 
     this.createUI();
     this.initGame();
@@ -132,70 +150,63 @@ export class GameScene extends Phaser.Scene {
 
     this.pauseOverlay = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.8);
     this.pauseOverlay.setVisible(false);
+    this.pauseOverlay.setDepth(100);
 
-    const pauseText = this.add.text(width / 2, height / 2 - 100, "游戏暂停", {
+    this.pauseText = this.add.text(width / 2, height / 2 - 100, "游戏暂停", {
       fontSize: "64px",
       fontFamily: "Microsoft YaHei, sans-serif",
       color: "#FFD700",
-    }).setOrigin(0.5).setVisible(false);
+    }).setOrigin(0.5).setVisible(false).setDepth(101);
 
-    const resumeBtnBg = this.add.rectangle(width / 2, height / 2, 200, 60, 0x8B0000)
+    this.resumeBtnBg = this.add.rectangle(width / 2, height / 2, 200, 60, 0x8B0000)
       .setStrokeStyle(3, 0xFFD700)
       .setInteractive()
       .setVisible(false)
+      .setDepth(101)
       .on("pointerdown", () => this.togglePause())
-      .on("pointerover", () => resumeBtnBg.setFillStyle(0xA52A2A))
-      .on("pointerout", () => resumeBtnBg.setFillStyle(0x8B0000));
+      .on("pointerover", () => this.resumeBtnBg.setFillStyle(0xA52A2A))
+      .on("pointerout", () => this.resumeBtnBg.setFillStyle(0x8B0000));
 
-    this.add.text(width / 2, height / 2, "继续游戏", {
+    this.resumeText = this.add.text(width / 2, height / 2, "继续游戏", {
       fontSize: "28px",
       fontFamily: "Microsoft YaHei, sans-serif",
       color: "#FFD700",
-    }).setOrigin(0.5).setVisible(false);
+    }).setOrigin(0.5).setVisible(false).setDepth(102);
 
-    const backBtnBg = this.add.rectangle(width / 2, height / 2 + 100, 200, 60, 0x2c3e50)
+    this.backBtnBg = this.add.rectangle(width / 2, height / 2 + 100, 200, 60, 0x2c3e50)
       .setStrokeStyle(2, 0xFFD700)
       .setInteractive()
       .setVisible(false)
+      .setDepth(101)
       .on("pointerdown", () => {
-        this.timerEvent?.destroy();
-        this.scene.start("StartScene");
+        this.goToStart();
       })
-      .on("pointerover", () => backBtnBg.setFillStyle(0x34495e))
-      .on("pointerout", () => backBtnBg.setFillStyle(0x2c3e50));
+      .on("pointerover", () => this.backBtnBg.setFillStyle(0x34495e))
+      .on("pointerout", () => this.backBtnBg.setFillStyle(0x2c3e50));
 
-    this.add.text(width / 2, height / 2 + 100, "返回主页", {
+    this.backText = this.add.text(width / 2, height / 2 + 100, "返回主页", {
       fontSize: "28px",
       fontFamily: "Microsoft YaHei, sans-serif",
       color: "#FFFFFF",
-    }).setOrigin(0.5).setVisible(false);
+    }).setOrigin(0.5).setVisible(false).setDepth(102);
+  }
+
+  private goToStart(): void {
+    if (this.timerEvent) {
+      this.timerEvent.destroy();
+    }
+    this.scene.start("StartScene");
   }
 
   private togglePause(): void {
     this.isPaused = !this.isPaused;
     
     this.pauseOverlay.setVisible(this.isPaused);
-    this.pauseOverlay.setDepth(100);
-
-    const pauseElements = this.children.list.filter(child => 
-      (child as Phaser.GameObjects.Text).text === "游戏暂停" ||
-      (child as Phaser.GameObjects.Rectangle).fillColor === 0x8B0000 && (child as Phaser.GameObjects.Rectangle).x === this.scale.width / 2
-    );
-
-    pauseElements.forEach(element => {
-      (element as Phaser.GameObjects.GameObject).setVisible(this.isPaused);
-      (element as Phaser.GameObjects.GameObject).setDepth(101);
-    });
-
-    const textElements = this.children.list.filter(child => 
-      (child as Phaser.GameObjects.Text).text === "继续游戏" ||
-      (child as Phaser.GameObjects.Text).text === "返回主页"
-    );
-
-    textElements.forEach(element => {
-      (element as Phaser.GameObjects.GameObject).setVisible(this.isPaused);
-      (element as Phaser.GameObjects.GameObject).setDepth(102);
-    });
+    this.pauseText.setVisible(this.isPaused);
+    this.resumeBtnBg.setVisible(this.isPaused);
+    this.resumeText.setVisible(this.isPaused);
+    this.backBtnBg.setVisible(this.isPaused);
+    this.backText.setVisible(this.isPaused);
 
     if (this.timerEvent) {
       if (this.isPaused) {
@@ -248,19 +259,23 @@ export class GameScene extends Phaser.Scene {
         const x = this.gridOffsetX + tile.col * this.tileWidth;
         const y = this.gridOffsetY + tile.row * this.tileHeight;
 
-        const tileBg = this.add.rectangle(x, y, this.tileWidth - 4, this.tileHeight - 4, 0xFFFFFF)
+        // 创建容器
+        const container = this.add.container(x, y);
+        
+        // 在容器本地坐标 (0, 0) 处创建元素
+        const tileBg = this.add.rectangle(0, 0, this.tileWidth - 4, this.tileHeight - 4, 0xFFFFFF)
           .setStrokeStyle(2, 0x8B4513);
 
         const tileText = this.getTileDisplayText(tile.type);
         const textColor = this.getTileColor(tile.type);
 
-        const text = this.add.text(x, y, tileText, {
+        const text = this.add.text(0, 0, tileText, {
           fontSize: "24px",
           fontFamily: "Microsoft YaHei, sans-serif",
           color: textColor,
         }).setOrigin(0.5);
 
-        const container = this.add.container(x, y);
+        // 将元素添加到容器
         container.add([tileBg, text]);
         container.setSize(this.tileWidth, this.tileHeight);
         container.setInteractive({ useHandCursor: true });
